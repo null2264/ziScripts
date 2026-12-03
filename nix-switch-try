@@ -3,7 +3,7 @@
 tries=1
 while [ $tries -le 5 ];
 do
-	sudo darwin-rebuild switch --flake $ZI_NIX_FLAKE && exit 0
+	sudo env LC_ALL=C LC_CTYPE=C darwin-rebuild switch --flake $ZI_NIX_FLAKE && exit 0
 	tries=$((tries+1))
 done
 
