@@ -7,12 +7,18 @@
 ########################
 
 YDOTOOL_BUTTON_LEFT=0xc0
+YDOTOOL_BUTTON_LEFT_DOWN=0x40
+YDOTOOL_BUTTON_LEFT_UP=0x80
 
 AUTOCLICKER_ACTIVE=false
 LAST_LEFT_PRESS_TIME=0
 LAST_RIGHT_PRESS_TIME=0
 DELAY=0.2s
 TOGGLE_THRESHOLD_MS=210
+DOWN_DELAY=2s
+# 0 -> Classic clicker
+# 1 -> Click, hold, release clicker
+CLICKER_TYPE=0
 
 # Start ydotoold
 sudo ydotoold &
@@ -20,6 +26,18 @@ sudo ydotoold &
 kill_ydotoold() {
     echo "Cleaning up ydotoold on EXIT"
     sudo killall ydotoold
+}
+
+clicker() {
+    sleep $DELAY && sudo ydotool click $YDOTOOL_BUTTON_LEFT >>/dev/null
+}
+
+holder_clicker() {
+    sleep $DOWN_DELAY && {
+        sudo ydotool click $YDOTOOL_BUTTON_LEFT_DOWN >>/dev/null
+        sleep $DOWN_DELAY
+        sudo ydotool click $YDOTOOL_BUTTON_LEFT_UP >>/dev/null
+    }
 }
 
 # Starts the autoclicker.
@@ -34,7 +52,11 @@ start_autoclicker() {
     # Background BABY
     (
         while $AUTOCLICKER_ACTIVE; do
-            sleep $DELAY && sudo ydotool click $YDOTOOL_BUTTON_LEFT >>/dev/null
+            if [ "$CLICKER_TYPE" -eq "0" ]; then
+                clicker
+            else
+                holder_clicker
+            fi
         done
     ) &
     AUTOCLICKER_PID=$! 
